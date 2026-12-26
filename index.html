@@ -318,7 +318,7 @@ Rules:
 
     // ---------- API Calls ----------
     async function callGitHubModels(token) {
-      const url = [https://models.inference.ai.azure.com/chat/completions](https://models.inference.ai.azure.com/chat/completions)
+      const url = 'https://models.github.ai/inference/chat/completions';
       const messages = [
         { role: 'system', content: buildSystemPrompt() },
         ...chatHistory.slice(-10)
@@ -330,7 +330,7 @@ Rules:
           'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
-          model: 'gpt-4o-mini',
+          model: 'openai/gpt-4o-mini',
           messages,
           temperature: 0.7,
           max_tokens: 180
