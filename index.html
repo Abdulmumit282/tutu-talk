@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tutu Talk — Live AI Language Tutor</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.25), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.18), transparent 38%),
+        radial-gradient(circle at 50% 94%, rgba(168, 85, 247, 0.2), transparent 45%),
+        #070b14;
+      color: #f8fafc;
+      min-height: 100dvh;
+      margin: 0;
+    }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .glass-card {
+      background: rgba(30, 41, 59, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes listenPulse {
+      0% { transform: scale(0.95); opacity: 0.9; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.68); }
+      70% { transform: scale(1.12); opacity: 0.25; box-shadow: 0 0 0 18px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); opacity: 0.9; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    @keyframes thinkSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes speakWave {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.14); opacity: 0.3; }
+    }
+    @keyframes barBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 18px; }
+    }
+    @keyframes blinkEye {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95%, 97% { transform: scaleY(0.1); }
+    }
+
+    .avatar-float { animation: floatSlow 3.4s ease-in-out infinite; }
+    .eye-blink { transform-origin: center; animation: blinkEye 4.6s infinite; }
+
+    .ring-idle {
+      border: 2px solid rgba(129, 140, 248, 0.38);
+      box-shadow: 0 0 22px rgba(99, 102, 241, 0.18);
+    }
+    .ring-listening {
+      border: 3px solid rgba(16, 185, 129, 0.95);
+      background: rgba(16, 185, 129, 0.12);
+      animation: listenPulse 1.25s ease-in-out infinite;
+    }
+    .ring-thinking {
+      border: 3px dashed rgba(245, 158, 11, 0.95);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
+      animation: thinkSpin 2.2s linear infinite;
+    }
+    .ring-speaking {
+      border: 3px solid rgba(56, 189, 248, 0.95);
+      background: rgba(56, 189, 248, 0.12);
+      animation: speakWave 1.1s ease-in-out infinite;
+    }
+
+    .wave-bar {
+      width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(to top, #38bdf8, #818cf8);
+      animation: barBounce 0.72s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.18s; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.24); border-radius: 999px; }
+  </style>
+</head>
+
+<body class="flex flex-col items-center justify-start sm:justify-center p-0 sm:p-4">
+  <div class="w-full max-w-5xl h-[100dvh] sm:h-[92vh] sm:max-h-[860px] glass sm:rounded-3xl shadow-2xl shadow-black/60 flex flex-col overflow-hidden">
+
+    <!-- ================= 1. TOP BAR ================= -->
+    <header class="px-3.5 py-2.5 sm:px-5 sm:py-3 border-b border-slate-700/60 bg-slate-950/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-500 flex items-center justify-center font-black text-white text-base sm:text-lg shadow-lg shadow-indigo-500/25">
+          T
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">Tutu Talk</h1>
+            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">LIVE AI</span>
+          </div>
+          <p class="text-[10px] text-slate-400 leading-none mt-0.5">Live Language Tutor</p>
+        </div>
+      </div>
+
+      <!-- Compact Selectors + Settings Gear -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <label class="flex items-center gap-1 text-[11px] bg-slate-900/90 border border-slate-700/80 rounded-xl px-2 py-1.5 text-slate-300">
+          <span class="text-slate-400 font-medium hidden md:inline">Learn:</span>
+          <select id="targetLangSelect" class="bg-transparent text-emerald-300 font-bold focus:outline-none cursor-pointer">
+            <option value="English" class="bg-slate-900" selected>🇺🇸 English</option>
+            <option value="Spanish" class="bg-slate-900">🇪🇸 Spanish</option>
+            <option value="Arabic" class="bg-slate-900">🇸🇦 Arabic</option>
+            <option value="French" class="bg-slate-900">🇫🇷 French</option>
+            <option value="Hindi" class="bg-slate-900">🇮🇳 Hindi</option>
+            <option value="Bangla" class="bg-slate-900">🇧🇩 Bangla</option>
+            <option value="Japanese" class="bg-slate-900">🇯🇵 Japanese</option>
+            <option value="Korean" class="bg-slate-900">🇰🇷 Korean</option>
+            <option value="German" class="bg-slate-900">🇩🇪 German</option>
+          </select>
+        </label>
+
+        <label class="flex items-center gap-1 text-[11px] bg-slate-900/90 border border-slate-700/80 rounded-xl px-2 py-1.5 text-slate-300">
+          <span class="text-slate-400 font-medium hidden md:inline">Explain:</span>
+          <select id="nativeLangSelect" class="bg-transparent text-white font-bold focus:outline-none cursor-pointer">
+            <option value="Auto-Detect" class="bg-slate-900" selected>🌐 Auto-Detect</option>
+            <option value="Bangla" class="bg-slate-900">🇧🇩 বাংলা</option>
+            <option value="Hindi" class="bg-slate-900">🇮🇳 हिन्दी</option>
+            <option value="English" class="bg-slate-900">🇺🇸 English</option>
+          </select>
+        </label>
+
+        <label class="flex items-center gap-1 text-[11px] bg-slate-900/90 border border-slate-700/80 rounded-xl px-2 py-1.5 text-slate-300">
+          <select id="levelSelect" class="bg-transparent text-amber-300 font-bold focus:outline-none cursor-pointer">
+            <option value="Beginner" class="bg-slate-900">Beginner</option>
+            <option value="Intermediate" class="bg-slate-900" selected>Intermediate</option>
+            <option value="Advanced" class="bg-slate-900">Advanced</option>
+          </select>
+        </label>
+
+        <button id="settingsBtn" type="button" title="API Key Settings"
+          class="relative w-8 h-8 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 flex items-center justify-center text-sm active:scale-95 transition">
+          <span>⚙️</span>
+          <span id="keyStatusDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border border-slate-950"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= MAIN LAYOUT ================= -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+      <!-- 3. LIVE CALL STAGE -->
+      <aside class="lg:w-[33%] border-b lg:border-b-0 lg:border-r border-slate-700/60 bg-gradient-to-b from-slate-900/80 via-slate-950/65 to-indigo-950/35 px-4 py-3 sm:p-5 flex flex-row lg:flex-col items-center justify-between gap-3 shrink-0">
+
+        <!-- Animated Tutu Avatar + Timer -->
+        <div class="flex items-center lg:flex-col gap-3">
+          <div class="relative w-16 h-16 sm:w-20 sm:h-20 lg:w-36 lg:h-36 flex items-center justify-center shrink-0">
+            <div id="avatarRing" class="absolute inset-0 rounded-full ring-idle transition-all duration-300"></div>
+            <div class="relative w-12 h-12 sm:w-16 sm:h-16 lg:w-28 lg:h-28 rounded-full bg-gradient-to-b from-indigo-500 via-purple-600 to-indigo-700 border-2 lg:border-4 border-white/85 shadow-xl flex items-center justify-center avatar-float">
+              <svg viewBox="0 0 120 120" class="w-10 h-10 sm:w-14 sm:h-14 lg:w-24 lg:h-24" aria-label="Tutu AI Tutor Avatar">
+                <path d="M22 62 C22 22, 98 22, 98 62" fill="none" stroke="#e0e7ff" stroke-width="6" stroke-linecap="round" />
+                <rect x="13" y="54" width="12" height="22" rx="6" fill="#fbbf24" />
+                <rect x="95" y="54" width="12" height="22" rx="6" fill="#fbbf24" />
+                <circle cx="60" cy="64" r="34" fill="#fff7ed" />
+                <ellipse cx="38" cy="70" rx="6" ry="3.5" fill="#fda4af" opacity="0.7" />
+                <ellipse cx="82" cy="70" rx="6" ry="3.5" fill="#fda4af" opacity="0.7" />
+                <g class="eye-blink">
+                  <circle cx="46" cy="60" r="5" fill="#1e1b4b" />
+                  <circle cx="47.5" cy="58.5" r="1.8" fill="#ffffff" />
+                  <circle cx="74" cy="60" r="5" fill="#1e1b4b" />
+                  <circle cx="75.5" cy="58.5" r="1.8" fill="#ffffff" />
+                </g>
+                <path d="M48 74 Q60 84 72 74" fill="none" stroke="#1e1b4b" stroke-width="3.8" stroke-linecap="round" />
+                <path d="M98 70 Q94 84 74 82" fill="none" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="72" cy="82" r="3.5" fill="#f43f5e" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="flex flex-col lg:items-center">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800/90 text-slate-200 border border-slate-700/80">
+              <span id="statusDot" class="w-2 h-2 rounded-full bg-indigo-400"></span>
+              <span id="statusText">Idle</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1.5">
+              <span class="px-2 py-0.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] font-mono font-bold text-emerald-300 flex items-center gap-1">
+                <span id="timerDot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                <span id="callTimer">00:00</span>
+              </span>
+              <div id="speakingWave" class="h-4 flex items-center gap-0.5 opacity-0 transition-opacity duration-200">
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+              </div>
+            </div>
+            <p id="activeTopicLabel" class="text-[11px] font-semibold text-indigo-300 mt-1 hidden lg:block">
+              Topic: Free Talk
+            </p>
+          </div>
+        </div>
+
+        <!-- Primary Call Button + Secondary Row -->
+        <div class="flex flex-col gap-2 lg:w-full shrink-0">
+          <button id="callToggleBtn" type="button"
+            class="px-4 py-2.5 lg:w-full lg:py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-1.5 active:scale-[0.97] transition-all">
+            <span id="callBtnIcon">📞</span>
+            <span id="callBtnText">Start Call</span>
+          </button>
+
+          <div class="flex items-center gap-1.5 lg:w-full">
+            <button id="voiceToggleBtn" type="button"
+              class="flex-1 px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+              <span id="voiceToggleIcon">🔊</span>
+              <span id="voiceToggleText">Voice ON</span>
+            </button>
+
+            <button id="testSoundBtn" type="button" title="Test Sound"
+              class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition shrink-0">
+              <span>🔔</span>
+              <span class="hidden sm:inline">Test</span>
+            </button>
+
+            <select id="speedSelect" title="Voice Speed"
+              class="bg-slate-900/90 border border-slate-700/80 rounded-xl px-2 py-1.5 text-[11px] text-amber-300 font-bold focus:outline-none cursor-pointer">
+              <option value="0.7" class="bg-slate-900">0.7x</option>
+              <option value="0.85" class="bg-slate-900" selected>0.85x</option>
+              <option value="1.0" class="bg-slate-900">1.0x</option>
+            </select>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT PANEL: Scenarios + Conversation + Bottom Voice Bar -->
+      <main class="flex-1 flex flex-col overflow-hidden bg-slate-950/35">
+
+        <!-- Roleplay Scenario Pills & Custom Topic Bar -->
+        <div class="px-3 py-2.5 sm:px-4 sm:py-3 border-b border-slate-800/80 space-y-2 shrink-0 bg-slate-900/45">
+          <div id="scenarioBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <form id="customTopicForm" class="flex items-center gap-2">
+            <input id="customTopicInput" type="text" autocomplete="off"
+              placeholder="Custom topic (e.g., Cricket, Office, Travel)..."
+              class="flex-1 bg-slate-900/90 border border-slate-700/80 focus:border-indigo-400 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+            <button type="submit"
+              class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shrink-0 active:scale-95 transition">
+              Go
+            </button>
+          </form>
+        </div>
+
+        <!-- Subtle Non-Blocking Voice Hint (Only shown if speechSynthesis unavailable) -->
+        <div id="ttsHintBar" class="hidden px-3.5 py-1.5 bg-amber-500/10 border-b border-amber-400/25 text-amber-200 text-[11px] flex items-center justify-between gap-2 shrink-0">
+          <span>ℹ️ Voice playback is limited in this WebView — you can still read every reply clearly below.</span>
+          <button id="dismissTtsHintBtn" type="button" class="text-amber-300 font-bold px-1.5">✕</button>
+        </div>
+
+        <!-- 4. CONVERSATION AREA -->
+        <div id="chatStream" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-3.5">
+          <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center px-6 py-10">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-2xl mb-3">
+              📞
+            </div>
+            <h2 class="text-sm sm:text-base font-bold text-white mb-1">Ready for Your Live Call</h2>
+            <p class="text-xs text-slate-400 max-w-sm leading-relaxed">
+              Tap <span class="text-emerald-300 font-bold">Start Call</span> or <span class="text-emerald-300 font-bold">Tap to Speak</span> and talk in Bangla, English, or Hindi. First make sure your key/token is saved in <span class="text-white font-semibold">⚙️ Settings</span>.
+            </p>
+          </div>
+        </div>
+
+        <!-- 5. BOTTOM CONTROL BAR (LIVE VOICE ONLY) -->
+        <div class="p-3 sm:p-4 border-t border-slate-800/80 bg-slate-950/90 flex items-center justify-center gap-3 shrink-0">
+          <button id="micLangPill" type="button" title="Switch Mic Language"
+            class="px-3.5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-100 shrink-0 active:scale-95 transition">
+            🇧🇩 BN
+          </button>
+
+          <button id="micBtn" type="button" title="Tap to Speak"
+            class="flex-1 max-w-[260px] h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 shrink-0 active:scale-95 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+            </svg>
+            <span id="micBtnLabel">Tap to Speak</span>
+          </button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= 2. SETTINGS MODAL ================= -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md glass rounded-3xl p-5 shadow-2xl border border-slate-700/80 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚙️</span>
+          <h2 class="text-base font-extrabold text-white">AI Provider Settings</h2>
+        </div>
+        <button id="closeSettingsBtn" type="button"
+          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Provider Switcher Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+        <button id="tabGithubBtn" type="button"
+          class="py-2 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow">
+          🐙 GitHub Models
+        </button>
+        <button id="tabGeminiBtn" type="button"
+          class="py-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white">
+          ✨ Google Gemini
+        </button>
+      </div>
+
+      <p id="settingsHelperText" class="text-xs text-slate-300 leading-relaxed">
+        Paste your <span class="text-indigo-300 font-semibold">GitHub Token</span> (<code class="text-emerald-300">ghp_</code> / <code class="text-emerald-300">github_pat_</code>). Stored locally in this browser.
+      </p>
+
+      <!-- GitHub Model Selector -->
+      <div id="githubModelGroup" class="space-y-1.5">
+        <label for="githubModelSelect" class="block text-[11px] font-bold text-slate-300">GitHub Model</label>
+        <select id="githubModelSelect"
+          class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs text-white font-semibold focus:outline-none">
+          <option value="gpt-4o-mini" class="bg-slate-900" selected>gpt-4o-mini (Fast Default)</option>
+          <option value="gpt-4o" class="bg-slate-900">gpt-4o (Higher Reasoning)</option>
+        </select>
+      </div>
+
+      <!-- Key / Token Input -->
+      <div class="space-y-1.5">
+        <label id="keyInputLabel" for="apiKeyInput" class="block text-[11px] font-bold text-slate-300">GitHub Token</label>
+        <div class="flex items-center gap-2">
+          <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false"
+            placeholder="ghp_... or github_pat_..."
+            class="flex-1 bg-slate-900/90 border border-slate-700/80 focus:border-indigo-400 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/25" />
+          <button id="toggleKeyVisBtn" type="button" title="Show/Hide"
+            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition shrink-0">
+            👁️
+          </button>
+        </div>
+        <p id="settingsFeedback" class="text-[11px] font-semibold min-h-[16px]"></p>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button id="saveKeyBtn" type="button"
+          class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition">
+          Save
+        </button>
+        <button id="clearKeyBtn" type="button"
+          class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 text-xs font-bold active:scale-[0.98] transition">
+          Clear
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APPLICATION LOGIC ================= -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Storage Keys
+      const STORAGE = {
+        provider: 'tutu_provider',
+        githubToken: 'tutu_github_token',
+        geminiKey: 'tutu_gemini_api_key',
+        githubModel: 'tutu_github_model'
+      };
+
+      const SCENARIOS = [
+        { id: 'free', label: '💬 Free Talk', topic: 'Free Talk', prompt: 'Friendly, real-life conversation about whatever the user wants to talk about.' },
+        { id: 'friends', label: '🤝 Making Friends', topic: 'Making Friends', prompt: 'Warm conversation getting to know each other as new friends.' },
+        { id: 'tea', label: '☕ Ordering Tea/Food', topic: 'Ordering Tea/Food', prompt: 'Friendly cafe/restaurant roleplay taking tea or food orders.' },
+        { id: 'interview', label: '💼 Job Interview', topic: 'Job Interview', prompt: 'Supportive job interviewer asking realistic questions with gentle feedback.' },
+        { id: 'travel', label: '✈️ Travel', topic: 'Travel', prompt: 'Practical travel conversation (airport, hotel, asking for directions).' }
+      ];
+
+      const MIC_LANGS = [
+        { code: 'bn-BD', pill: '🇧🇩 BN' },
+        { code: 'en-US', pill: '🇺🇸 EN' },
+        { code: 'hi-IN', pill: '🇮🇳 HI' }
+      ];
+
+      const TARGET_LANG_CODES = {
+        English: 'en-US', Spanish: 'es-ES', Arabic: 'ar-SA', French: 'fr-FR',
+        Hindi: 'hi-IN', Bangla: 'bn-BD', Japanese: 'ja-JP', Korean: 'ko-KR', German: 'de-DE'
+      };
+
+      // App State
+      const state = {
+        targetLang: 'English',
+        nativeLang: 'Auto-Detect',
+        level: 'Intermediate',
+        speechRate: 0.85,
+        micLangIdx: 0,
+        activeTopic: SCENARIOS[0].topic,
+        activePrompt: SCENARIOS[0].prompt,
+        inCall: false,
+        voiceEnabled: true,
+        uiMode: 'idle',
+        callSeconds: 0,
+        timerId: null,
+        audioCtx: null,
+        recognition: null,
+        conversationHistory: [] // Trimmed to last 8 messages
+      };
+
+      // DOM References
+      const el = {
+        targetLangSelect: document.getElementById('targetLangSelect'),
+        nativeLangSelect: document.getElementById('nativeLangSelect'),
+        levelSelect: document.getElementById('levelSelect'),
+        settingsBtn: document.getElementById('settingsBtn'),
+        keyStatusDot: document.getElementById('keyStatusDot'),
+        avatarRing: document.getElementById('avatarRing'),
+        statusDot: document.getElementById('statusDot'),
+        statusText: document.getElementById('statusText'),
+        timerDot: document.getElementById('timerDot'),
+        callTimer: document.getElementById('callTimer'),
+        speakingWave: document.getElementById('speakingWave'),
+        activeTopicLabel: document.getElementById('activeTopicLabel'),
+        callToggleBtn: document.getElementById('callToggleBtn'),
+        callBtnIcon: document.getElementById('callBtnIcon'),
+        callBtnText: document.getElementById('callBtnText'),
+        voiceToggleBtn: document.getElementById('voiceToggleBtn'),
+        voiceToggleIcon: document.getElementById('voiceToggleIcon'),
+        voiceToggleText: document.getElementById('voiceToggleText'),
+        testSoundBtn: document.getElementById('testSoundBtn'),
+        speedSelect: document.getElementById('speedSelect'),
+        scenarioBar: document.getElementById('scenarioBar'),
+        customTopicForm: document.getElementById('customTopicForm'),
+        customTopicInput: document.getElementById('customTopicInput'),
+        ttsHintBar: document.getElementById('ttsHintBar'),
+        dismissTtsHintBtn: document.getElementById('dismissTtsHintBtn'),
+        chatStream: document.getElementById('chatStream'),
+        emptyState: document.getElementById('emptyState'),
+        micLangPill: document.getElementById('micLangPill'),
+        micBtn: document.getElementById('micBtn'),
+        micBtnLabel: document.getElementById('micBtnLabel'),
+        settingsModal: document.getElementById('settingsModal'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        tabGithubBtn: document.getElementById('tabGithubBtn'),
+        tabGeminiBtn: document.getElementById('tabGeminiBtn'),
+        settingsHelperText: document.getElementById('settingsHelperText'),
+        githubModelGroup: document.getElementById('githubModelGroup'),
+        githubModelSelect: document.getElementById('githubModelSelect'),
+        keyInputLabel: document.getElementById('keyInputLabel'),
+        apiKeyInput: document.getElementById('apiKeyInput'),
+        toggleKeyVisBtn: document.getElementById('toggleKeyVisBtn'),
+        settingsFeedback: document.getElementById('settingsFeedback'),
+        saveKeyBtn: document.getElementById('saveKeyBtn'),
+        clearKeyBtn: document.getElementById('clearKeyBtn')
+      };
+
+      // ---------- Storage Helpers ----------
+      function getStoredProvider() {
+        try {
+          const p = (localStorage.getItem(STORAGE.provider) || '').trim();
+          if (p === 'github' || p === 'gemini') return p;
+          if (getStoredGithubToken()) return 'github';
+          return 'gemini';
+        } catch (e) { return 'github'; }
+      }
+      function getStoredGithubToken() {
+        try { return (localStorage.getItem(STORAGE.githubToken) || '').trim(); } catch (e) { return ''; }
+      }
+      function getStoredGeminiKey() {
+        try { return (localStorage.getItem(STORAGE.geminiKey) || '').trim(); } catch (e) { return ''; }
+      }
+      function getStoredGithubModel() {
+        try { return (localStorage.getItem(STORAGE.githubModel) || 'gpt-4o-mini').trim(); } catch (e) { return 'gpt-4o-mini'; }
+      }
+      function hasActiveCredential() {
+        return getStoredProvider() === 'github'
+          ? Boolean(getStoredGithubToken())
+          : Boolean(getStoredGeminiKey());
+      }
+
+      let modalProvider = getStoredProvider();
+
+      function updateStatusDot() {
+        const ok = hasActiveCredential();
+        el.keyStatusDot.className = ok
+          ? 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-slate-950'
+          : 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border border-slate-950';
+      }
+
+      // ---------- Utilities ----------
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatTime(secs) {
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function scrollToBottom() {
+        el.chatStream.scrollTo({ top: el.chatStream.scrollHeight, behavior: 'smooth' });
+      }
+
+      function hideEmptyState() {
+        if (el.emptyState) el.emptyState.classList.add('hidden');
+      }
+
+      // ---------- UI Mode ----------
+      function setMode(mode) {
+        state.uiMode = mode;
+        el.avatarRing.className = 'absolute inset-0 rounded-full transition-all duration-300';
+        el.speakingWave.classList.add('opacity-0');
+        el.micBtn.className = 'flex-1 max-w-[260px] h-12 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shrink-0 active:scale-95 transition-all';
+
+        if (mode === 'listening') {
+          el.avatarRing.classList.add('ring-listening');
+          el.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+          el.statusText.textContent = 'Listening...';
+          el.micBtn.classList.add('bg-rose-500', 'hover:bg-rose-400', 'text-white', 'shadow-rose-500/30');
+          el.micBtnLabel.textContent = 'Listening...';
+        } else if (mode === 'thinking') {
+          el.avatarRing.classList.add('ring-thinking');
+          el.statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+          el.statusText.textContent = 'Thinking...';
+          el.micBtn.classList.add('bg-slate-700', 'text-slate-200', 'shadow-slate-900/30');
+          el.micBtnLabel.textContent = 'Thinking...';
+        } else if (mode === 'speaking') {
+          el.avatarRing.classList.add('ring-speaking');
+          el.speakingWave.classList.remove('opacity-0');
+          el.statusDot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+          el.statusText.textContent = 'Speaking...';
+          el.micBtn.classList.add('bg-sky-500', 'hover:bg-sky-400', 'text-slate-950', 'shadow-sky-500/25');
+          el.micBtnLabel.textContent = 'Tap to Interrupt';
+        } else {
+          el.avatarRing.classList.add('ring-idle');
+          el.statusDot.className = state.inCall ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-indigo-400';
+          el.statusText.textContent = state.inCall ? 'Live Call' : 'Idle';
+          el.micBtn.classList.add('bg-emerald-500', 'hover:bg-emerald-400', 'text-slate-950', 'shadow-emerald-500/25');
+          el.micBtnLabel.textContent = state.inCall ? 'Speak Now' : 'Tap to Speak';
+        }
+      }
+
+      // ---------- Sound & SpeechSynthesis ----------
+      function unlockAudio() {
+        try {
+          if (!state.audioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) state.audioCtx = new AudioCtx();
+          }
+          if (state.audioCtx && state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume().catch(() => {});
+          }
+          if (typeof window.speechSynthesis !== 'undefined') {
+            window.speechSynthesis.resume();
+          }
+        } catch (e) {}
+      }
+
+      function playChime() {
+        try {
+          unlockAudio();
+          if (!state.audioCtx) return;
+          const now = state.audioCtx.currentTime;
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } catch (e) {}
+      }
+
+      function stopVoice() {
+        try {
+          if (typeof window.speechSynthesis !== 'undefined') {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+      }
+
+      function pickBestVoice(langCode) {
+        try {
+          if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return null;
+          const voices = window.speechSynthesis.getVoices();
+          if (!voices || !voices.length) return null;
+          const prefix = (langCode || 'en-US').split('-')[0];
+          let match = voices.find(v => v.lang === langCode);
+          if (!match && prefix === 'bn') {
+            match = voices.find(v => v.lang === 'bn-BD' || v.lang === 'bn-IN');
+          }
+          if (!match) {
+            match = voices.find(v => v.lang && v.lang.startsWith(prefix));
+          }
+          return match || voices[0] || null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function speakText(text, { force = false, langCode = null, autoListenAfter = false } = {}) {
+        const after = () => {
+          setMode('idle');
+          if (autoListenAfter && state.inCall && state.uiMode !== 'listening') {
+            setTimeout(() => startListening(), 350);
+          }
+        };
+
+        if (!text || (!force && !state.voiceEnabled)) {
+          if (autoListenAfter && state.inCall) setTimeout(() => startListening(), 250);
+          return;
+        }
+
+        if (typeof window.speechSynthesis === 'undefined') {
+          el.ttsHintBar.classList.remove('hidden');
+          after();
+          return;
+        }
+
+        try {
+          unlockAudio();
+          window.speechSynthesis.cancel();
+
+          const detectedLang = langCode || (/[\u0980-\u09FF]/.test(text)
+            ? 'bn-BD'
+            : (/[\u0900-\u097F]/.test(text) ? 'hi-IN' : (TARGET_LANG_CODES[state.targetLang] || 'en-US')));
+
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = detectedLang;
+          utter.rate = state.speechRate;
+          utter.volume = 1.0;
+
+          const voice = pickBestVoice(detectedLang);
+          if (voice) utter.voice = voice;
+
+          utter.onstart = () => setMode('speaking');
+          utter.onend = after;
+          utter.onerror = () => {
+            el.ttsHintBar.classList.remove('hidden');
+            after();
+          };
+
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          el.ttsHintBar.classList.remove('hidden');
+          after();
+        }
+      }
+
+      // ---------- Settings Modal ----------
+      function renderModalProvider(provider) {
+        modalProvider = provider === 'gemini' ? 'gemini' : 'github';
+        if (modalProvider === 'github') {
+          el.tabGithubBtn.className = 'py-2 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow';
+          el.tabGeminiBtn.className = 'py-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white';
+          el.githubModelGroup.classList.remove('hidden');
+          el.keyInputLabel.textContent = 'GitHub Token';
+          el.apiKeyInput.placeholder = 'ghp_... or github_pat_...';
+          el.apiKeyInput.value = getStoredGithubToken();
+          el.githubModelSelect.value = getStoredGithubModel();
+          el.settingsHelperText.innerHTML = 'Paste your <span class="text-indigo-300 font-semibold">GitHub Token</span> (<code class="text-emerald-300">ghp_</code> / <code class="text-emerald-300">github_pat_</code>) for GitHub Models API.';
+        } else {
+          el.tabGeminiBtn.className = 'py-2 rounded-xl text-xs font-bold transition bg-emerald-500 text-slate-950 shadow';
+          el.tabGithubBtn.className = 'py-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white';
+          el.githubModelGroup.classList.add('hidden');
+          el.keyInputLabel.textContent = 'Google Gemini API Key';
+          el.apiKeyInput.placeholder = 'AIza...';
+          el.apiKeyInput.value = getStoredGeminiKey();
+          el.settingsHelperText.innerHTML = 'Paste your <span class="text-emerald-300 font-semibold">Google AI Studio</span> key (<code class="text-emerald-300">AIza...</code>) for Gemini 2.5 Flash.';
+        }
+      }
+
+      function openSettingsModal() {
+        try {
+          el.apiKeyInput.type = 'password';
+          el.toggleKeyVisBtn.textContent = '👁️';
+          el.settingsFeedback.textContent = '';
+          renderModalProvider(getStoredProvider());
+          el.settingsModal.classList.remove('hidden');
+          el.settingsModal.classList.add('flex');
+        } catch (e) {}
+      }
+
+      function closeSettingsModal() {
+        try {
+          el.settingsModal.classList.add('hidden');
+          el.settingsModal.classList.remove('flex');
+        } catch (e) {}
+      }
+
+      // ---------- Scenarios ----------
+      function renderScenarios() {
+        el.scenarioBar.innerHTML = '';
+        SCENARIOS.forEach(sc => {
+          const active = state.activeTopic === sc.topic;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active
+            ? 'shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-500 text-white shadow shadow-indigo-500/25 border border-indigo-400 transition'
+            : 'shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition';
+          btn.textContent = sc.label;
+          btn.addEventListener('click', () => startTopic(sc.topic, sc.prompt));
+          el.scenarioBar.appendChild(btn);
+        });
+      }
+
+      // ---------- Chat Bubbles ----------
+      function appendUserBubble(text) {
+        hideEmptyState();
+        const div = document.createElement('div');
+        div.className = 'flex justify-end';
+        div.innerHTML = `
+          <div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-tr-sm bg-gradient-to-br from-indigo-600 to-purple-600 text-white text-sm shadow">
+            ${escapeHtml(text)}
+          </div>
+        `;
+        el.chatStream.appendChild(div);
+        scrollToBottom();
+      }
+
+      function appendErrorBanner(message, showSettingsBtn = false) {
+        hideEmptyState();
+        const div = document.createElement('div');
+        div.className = 'flex justify-center';
+        div.innerHTML = `
+          <div class="max-w-[94%] px-4 py-3 rounded-2xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs font-medium leading-relaxed text-center space-y-2">
+            <p>⚠️ ${escapeHtml(message)}</p>
+            ${showSettingsBtn ? `<button type="button" class="open-settings-inline px-3 py-1.5 rounded-xl bg-rose-500/30 hover:bg-rose-500/45 border border-rose-300/40 text-white text-[11px] font-bold transition">⚙️ Open Settings</button>` : ''}
+          </div>
+        `;
+        const btn = div.querySelector('.open-settings-inline');
+        if (btn) btn.addEventListener('click', openSettingsModal);
+        el.chatStream.appendChild(div);
+        scrollToBottom();
+      }
+
+      function appendTypingBubble() {
+        removeTypingBubble();
+        hideEmptyState();
+        const div = document.createElement('div');
+        div.id = 'typingBubble';
+        div.className = 'flex items-center gap-2';
+        div.innerHTML = `
+          <div class="w-7 h-7 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-indigo-300 text-xs font-bold flex items-center justify-center">T</div>
+          <div class="glass-card px-4 py-2.5 rounded-2xl flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 bg-amber-400 rounded-full animate-bounce"></span>
+            <span class="w-1.5 h-1.5 bg-amber-400 rounded-full animate-bounce [animation-delay:0.12s]"></span>
+            <span class="w-1.5 h-1.5 bg-amber-400 rounded-full animate-bounce [animation-delay:0.24s]"></span>
+          </div>
+        `;
+        el.chatStream.appendChild(div);
+        scrollToBottom();
+      }
+
+      function removeTypingBubble() {
+        const node = document.getElementById('typingBubble');
+        if (node) node.remove();
+      }
+
+      function appendTutuBubble(data) {
+        hideEmptyState();
+        const replyText = data.reply_text || '';
+        const spokenText = data.spoken_text || replyText;
+        const hasMistake = Boolean(data.has_mistake);
+        const wrong = data.wrong_phrase || '';
+        const correct = data.correct_phrase || '';
+        const note = data.grammar_note || '';
+
+        const langCode = /[\u0980-\u09FF]/.test(spokenText)
+          ? 'bn-BD'
+          : (/[\u0900-\u097F]/.test(spokenText) ? 'hi-IN' : (TARGET_LANG_CODES[state.targetLang] || 'en-US'));
+
+        const fixHtml = hasMistake && (wrong || correct || note) ? `
+          <div class="mt-2 pt-2 border-t border-slate-700/70 text-xs text-rose-200/95 space-y-1">
+            <p class="font-bold text-rose-300">Small Fix:</p>
+            ${(wrong || correct) ? `<p>
+              ${wrong ? `<span class="line-through text-rose-300">${escapeHtml(wrong)}</span>` : ''}
+              ${wrong && correct ? `<span class="text-amber-300 font-bold mx-1">→</span>` : ''}
+              ${correct ? `<span class="text-emerald-300 font-bold">${escapeHtml(correct)}</span>` : ''}
+            </p>` : ''}
+            ${note ? `<p class="text-slate-300">${escapeHtml(note)}</p>` : ''}
+          </div>
+        ` : '';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'flex items-start gap-2.5 max-w-[96%] sm:max-w-[86%]';
+        wrap.innerHTML = `
+          <div class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">T</div>
+          <div class="glass-card rounded-2xl rounded-tl-sm p-3.5 text-sm text-white leading-relaxed flex-1">
+            <div class="flex items-start justify-between gap-2">
+              <p class="flex-1 min-w-0 whitespace-pre-line">${escapeHtml(replyText)}</p>
+              <button type="button" class="listen-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-bold active:scale-95 transition"
+                title="Listen">🔊</button>
+            </div>
+            ${fixHtml}
+          </div>
+        `;
+
+        const listenBtn = wrap.querySelector('.listen-btn');
+        if (listenBtn) {
+          listenBtn.addEventListener('click', () => {
+            unlockAudio();
+            speakText(spokenText, { force: true, langCode });
+          });
+        }
+
+        el.chatStream.appendChild(wrap);
+        scrollToBottom();
+      }
+
+      // ---------- AI Tutor Integration (GitHub Models + Google Gemini) ----------
+      function buildSystemPrompt() {
+        return `You are Tutu, a warm, human-like bilingual language tutor on a live voice call.
+Target Language: ${state.targetLang} | Explain Language: ${state.nativeLang} | Level: ${state.level} | Topic: ${state.activeTopic} (${state.activePrompt})
+
+Rules:
+- Reply concisely (2-3 spoken sentences) in ONE natural bubble.
+- If the user speaks Bangla/Banglish, answer warmly in Bangla first, then teach them how to say it in ${state.targetLang} using: "${state.targetLang}-এ এটা এভাবে বলে: ..."
+- If the user speaks ${state.targetLang}, reply naturally in ${state.targetLang} and gently fix any grammar mistake in the Small Fix fields.
+- Always end with a short, natural follow-up question.
+
+Return ONLY valid JSON with these exact keys (no markdown fences):
+{"reply_text":"...","spoken_text":"...","has_mistake":false,"wrong_phrase":"","correct_phrase":"","grammar_note":""}`;
+      }
+
+      function safeParseTutorJSON(rawText) {
+        const cleaned = String(rawText || '').trim().replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        try {
+          const parsed = JSON.parse(cleaned);
+          if (parsed && typeof parsed.reply_text === 'string') return parsed;
+        } catch (e) {}
+        return {
+          reply_text: cleaned,
+          spoken_text: cleaned,
+          has_mistake: false,
+          wrong_phrase: '',
+          correct_phrase: '',
+          grammar_note: ''
+        };
+      }
+
+      async function askTutu(userText) {
+        const provider = getStoredProvider();
+        const systemPrompt = buildSystemPrompt();
+
+        if (provider === 'github') {
+          const token = getStoredGithubToken();
+          if (!token) throw new Error('NO_API_KEY');
+          const model = getStoredGithubModel() || 'gpt-4o-mini';
+
+          const historyMsgs = state.conversationHistory.slice(-8).map(m => ({
+            role: m.role === 'model' ? 'assistant' : 'user',
+            content: m.text
+          }));
+
+          const res = await fetch('https://models.inference.ai.azure.com/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: 'system', content: systemPrompt },
+                ...historyMsgs,
+                { role: 'user', content: userText }
+              ],
+              temperature: 0.7,
+              max_tokens: 280
+            })
+          });
+
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            let detail = '';
+            try {
+              const errJson = await res.json();
+              detail = errJson?.error?.message || '';
+            } catch (e) {}
+            throw new Error(`AUTH_${res.status}_GITHUB${detail ? ': ' + detail : ''}`);
+          }
+          if (!res.ok) throw new Error(`GitHub Models API error (${res.status})`);
+
+          const json = await res.json();
+          const content = json?.choices?.[0]?.message?.content;
+          if (!content) throw new Error('Empty response from GitHub Models.');
+          return safeParseTutorJSON(content);
+        }
+
+        // Google Gemini 2.5 Flash (clean config, NO thinkingConfig)
+        const apiKey = getStoredGeminiKey();
+        if (!apiKey) throw new Error('NO_API_KEY');
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const contents = [
+          ...state.conversationHistory.slice(-8).map(m => ({
+            role: m.role === 'model' ? 'model' : 'user',
+            parts: [{ text: m.text }]
+          })),
+          { role: 'user', parts: [{ text: userText }] }
+        ];
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents,
+            generationConfig: {
+              temperature: 0.7,
+              maxOutputTokens: 280
+            }
+          })
+        });
+
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          let detail = '';
+          try {
+            const errJson = await res.json();
+            detail = errJson?.error?.message || '';
+          } catch (e) {}
+          throw new Error(`AUTH_${res.status}_GEMINI${detail ? ': ' + detail : ''}`);
+        }
+        if (!res.ok) throw new Error(`Gemini API error (${res.status})`);
+
+        const json = await res.json();
+        const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!raw) throw new Error('Empty response from Gemini API.');
+        return safeParseTutorJSON(raw);
+      }
+
+      // ---------- Turn Handler ----------
+      async function sendUserMessage(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return;
+
+        unlockAudio();
+        if (!state.inCall) startCall(true);
+
+        appendUserBubble(text);
+        setMode('thinking');
+        appendTypingBubble();
+
+        try {
+          const data = await askTutu(text);
+          removeTypingBubble();
+
+          state.conversationHistory.push(
+            { role: 'user', text },
+            { role: 'model', text: JSON.stringify(data) }
+          );
+          if (state.conversationHistory.length > 8) {
+            state.conversationHistory = state.conversationHistory.slice(-8);
+          }
+
+          appendTutuBubble(data);
+
+          const toSpeak = data.spoken_text || data.reply_text || '';
+          if (state.voiceEnabled && toSpeak) {
+            speakText(toSpeak, { autoListenAfter: true });
+          } else {
+            setMode('idle');
+            if (state.inCall) setTimeout(() => startListening(), 300);
+          }
+        } catch (err) {
+          removeTypingBubble();
+          setMode('idle');
+          const msg = err?.message || 'Unknown error';
+          if (msg === 'NO_API_KEY') {
+            appendErrorBanner('No API key or GitHub token saved yet. Tap Settings to add yours.', true);
+          } else if (msg.startsWith('AUTH_')) {
+            appendErrorBanner(msg.replace(/^AUTH_(\d+)_(GITHUB|GEMINI)/, '$2 returned status $1'), true);
+          } else {
+            appendErrorBanner(`Could not reach Tutu: ${msg}`, true);
+          }
+        }
+      }
+
+      // ---------- Live Call Controls ----------
+      function startCall(silent = false) {
+        unlockAudio();
+        state.inCall = true;
+        state.callSeconds = 0;
+        el.callTimer.textContent = '00:00';
+        el.timerDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+
+        el.callToggleBtn.className = 'px-4 py-2.5 lg:w-full lg:py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-1.5 active:scale-[0.97] transition-all';
+        el.callBtnIcon.textContent = '📵';
+        el.callBtnText.textContent = 'End Call';
+
+        clearInterval(state.timerId);
+        state.timerId = setInterval(() => {
+          state.callSeconds += 1;
+          el.callTimer.textContent = formatTime(state.callSeconds);
+        }, 1000);
+
+        setMode('idle');
+
+        if (!silent) {
+          playChime();
+          const greeting = `Hey! I'm Tutu. What would you like to talk about today?`;
+          appendTutuBubble({ reply_text: greeting, spoken_text: greeting, has_mistake: false });
+          speakText(greeting, { force: state.voiceEnabled, langCode: 'en-US', autoListenAfter: true });
+        }
+      }
+
+      function endCall() {
+        state.inCall = false;
+        clearInterval(state.timerId);
+        el.timerDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+        el.callToggleBtn.className = 'px-4 py-2.5 lg:w-full lg:py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-1.5 active:scale-[0.97] transition-all';
+        el.callBtnIcon.textContent = '📞';
+        el.callBtnText.textContent = 'Start Call';
+        if (state.recognition) { try { state.recognition.stop(); } catch (e) {} }
+        stopVoice();
+        setMode('idle');
+      }
+
+      function startTopic(topicName, rolePrompt) {
+        state.activeTopic = topicName;
+        state.activePrompt = rolePrompt || `Practice talking naturally about ${topicName}.`;
+        state.conversationHistory = [];
+        el.activeTopicLabel.textContent = `Topic: ${topicName}`;
+        renderScenarios();
+        if (!state.inCall) startCall(true);
+        sendUserMessage(`Let's practice talking about "${topicName}".`);
+      }
+
+      // ---------- Web Speech Recognition ----------
+      function startListening() {
+        if (!state.inCall) return;
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          appendErrorBanner('Microphone speech recognition is not supported in this browser.');
+          return;
+        }
+        if (state.uiMode === 'listening' && state.recognition) return;
+
+        stopVoice();
+        try {
+          const rec = new SpeechRec();
+          rec.lang = MIC_LANGS[state.micLangIdx].code;
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+          state.recognition = rec;
+
+          rec.onstart = () => setMode('listening');
+          rec.onend = () => {
+            if (state.uiMode === 'listening') setMode('idle');
+          };
+          rec.onerror = (ev) => {
+            setMode('idle');
+            if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
+              appendErrorBanner('Microphone permission was denied. Please allow mic access and try again.');
+            }
+          };
+          rec.onresult = (event) => {
+            const transcript = event?.results?.[0]?.[0]?.transcript;
+            if (transcript) {
+              try { rec.stop(); } catch (e) {}
+              sendUserMessage(transcript);
+            }
+          };
+          rec.start();
+        } catch (e) {
+          setMode('idle');
+          appendErrorBanner('Could not start microphone listening.');
+        }
+      }
+
+      function toggleMic() {
+        try {
+          unlockAudio();
+          if (!state.inCall) startCall(true);
+          if (state.uiMode === 'listening' && state.recognition) {
+            state.recognition.stop();
+            return;
+          }
+          startListening();
+        } catch (e) {
+          setMode('idle');
+        }
+      }
+
+      // ---------- Event Listeners (Wrapped in try/catch) ----------
+      try {
+        el.targetLangSelect.addEventListener('change', (e) => { state.targetLang = e.target.value; });
+        el.nativeLangSelect.addEventListener('change', (e) => { state.nativeLang = e.target.value; });
+        el.levelSelect.addEventListener('change', (e) => { state.level = e.target.value; });
+        el.speedSelect.addEventListener('change', (e) => { state.speechRate = parseFloat(e.target.value) || 0.85; });
+
+        el.voiceToggleBtn.addEventListener('click', () => {
+          unlockAudio();
+          state.voiceEnabled = !state.voiceEnabled;
+          el.voiceToggleIcon.textContent = state.voiceEnabled ? '🔊' : '🔇';
+          el.voiceToggleText.textContent = state.voiceEnabled ? 'Voice ON' : 'Voice OFF';
+          if (!state.voiceEnabled) stopVoice();
+        });
+
+        el.testSoundBtn.addEventListener('click', () => {
+          playChime();
+          speakText('Hi! Sound is working. Ready to practice with you!', { force: true, langCode: 'en-US' });
+        });
+
+        el.dismissTtsHintBtn.addEventListener('click', () => {
+          el.ttsHintBar.classList.add('hidden');
+        });
+
+        el.callToggleBtn.addEventListener('click', () => {
+          if (state.inCall) endCall();
+          else startCall(false);
+        });
+
+        el.micLangPill.addEventListener('click', () => {
+          state.micLangIdx = (state.micLangIdx + 1) % MIC_LANGS.length;
+          el.micLangPill.textContent = MIC_LANGS[state.micLangIdx].pill;
+        });
+
+        el.micBtn.addEventListener('click', toggleMic);
+
+        el.customTopicForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const topic = el.customTopicInput.value.trim();
+          if (!topic) return;
+          el.customTopicInput.value = '';
+          startTopic(topic, `Teach and practice naturally about "${topic}".`);
+        });
+
+        // Settings Modal Listeners
+        el.settingsBtn.addEventListener('click', openSettingsModal);
+        el.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+        el.settingsModal.addEventListener('click', (e) => {
+          if (e.target === el.settingsModal) closeSettingsModal();
+        });
+
+        el.tabGithubBtn.addEventListener('click', () => renderModalProvider('github'));
+        el.tabGeminiBtn.addEventListener('click', () => renderModalProvider('gemini'));
+
+        // Auto-detect pasted token/key prefix
+        el.apiKeyInput.addEventListener('input', () => {
+          const val = el.apiKeyInput.value.trim();
+          if (val.startsWith('ghp_') || val.startsWith('github_pat_')) {
+            if (modalProvider !== 'github') {
+              modalProvider = 'github';
+              el.tabGithubBtn.className = 'py-2 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow';
+              el.tabGeminiBtn.className = 'py-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white';
+              el.githubModelGroup.classList.remove('hidden');
+              el.keyInputLabel.textContent = 'GitHub Token';
+              el.settingsFeedback.textContent = 'Auto-detected GitHub token.';
+              el.settingsFeedback.className = 'text-[11px] font-semibold min-h-[16px] text-indigo-300';
+            }
+          } else if (val.startsWith('AIza')) {
+            if (modalProvider !== 'gemini') {
+              modalProvider = 'gemini';
+              el.tabGeminiBtn.className = 'py-2 rounded-xl text-xs font-bold transition bg-emerald-500 text-slate-950 shadow';
+              el.tabGithubBtn.className = 'py-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white';
+              el.githubModelGroup.classList.add('hidden');
+              el.keyInputLabel.textContent = 'Google Gemini API Key';
+              el.settingsFeedback.textContent = 'Auto-detected Gemini API key.';
+              el.settingsFeedback.className = 'text-[11px] font-semibold min-h-[16px] text-emerald-300';
+            }
+          }
+        });
+
+        el.toggleKeyVisBtn.addEventListener('click', () => {
+          const hidden = el.apiKeyInput.type === 'password';
+          el.apiKeyInput.type = hidden ? 'text' : 'password';
+          el.toggleKeyVisBtn.textContent = hidden ? '🙈' : '👁️';
+        });
+
+        el.saveKeyBtn.addEventListener('click', () => {
+          const val = el.apiKeyInput.value.trim();
+          if (!val) {
+            el.settingsFeedback.textContent = 'Please paste a valid token or API key.';
+            el.settingsFeedback.className = 'text-[11px] font-semibold min-h-[16px] text-rose-300';
+            return;
+          }
+          localStorage.setItem(STORAGE.provider, modalProvider);
+          if (modalProvider === 'github') {
+            localStorage.setItem(STORAGE.githubToken, val);
+            localStorage.setItem(STORAGE.githubModel, el.githubModelSelect.value || 'gpt-4o-mini');
+          } else {
+            localStorage.setItem(STORAGE.geminiKey, val);
+          }
+          updateStatusDot();
+          el.settingsFeedback.textContent = 'Saved! You are ready to talk.';
+          el.settingsFeedback.className = 'text-[11px] font-semibold min-h-[16px] text-emerald-300';
+          setTimeout(closeSettingsModal, 600);
+        });
+
+        el.clearKeyBtn.addEventListener('click', () => {
+          if (modalProvider === 'github') {
+            localStorage.removeItem(STORAGE.githubToken);
+          } else {
+            localStorage.removeItem(STORAGE.geminiKey);
+          }
+          el.apiKeyInput.value = '';
+          updateStatusDot();
+          el.settingsFeedback.textContent = 'Cleared.';
+          el.settingsFeedback.className = 'text-[11px] font-semibold min-h-[16px] text-amber-300';
+        });
+      } catch (e) {}
+
+      // Initialize
+      updateStatusDot();
+      renderScenarios();
+      setMode('idle');
+    });
+  </script>
+</body>
+</html>
