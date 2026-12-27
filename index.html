@@ -10,11 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
-        }
-      }
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
     };
   </script>
   <style>
@@ -32,7 +28,6 @@
 </head>
 <body class="h-[100dvh] flex flex-col overflow-hidden bg-gradient-to-b from-[#13142b] via-[#0f1021] to-[#0a0b16]">
 
-  <!-- Header -->
   <header class="px-3 pt-3 pb-2 border-b border-white/10 bg-[#141530]/90 backdrop-blur-md shrink-0">
     <div class="flex items-center justify-between gap-2 mb-2.5">
       <div class="flex items-center gap-2.5">
@@ -45,7 +40,6 @@
           <p class="text-[11px] text-slate-400 mt-0.5">Live Language Tutor</p>
         </div>
       </div>
-
       <button id="openSettingsBtn" class="relative p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition" aria-label="Settings">
         <span class="text-lg leading-none">⚙️</span>
         <span id="keyStatusDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#141530]"></span>
@@ -72,7 +66,6 @@
     </div>
   </header>
 
-  <!-- Call Control Card -->
   <section class="px-3 pt-2.5 pb-2 shrink-0">
     <div class="rounded-2xl bg-[#181936]/90 border border-white/10 p-2.5 flex items-center justify-between gap-2.5 shadow-lg">
       <div class="flex items-center gap-2.5">
@@ -88,13 +81,9 @@
       </div>
 
       <div class="flex flex-col items-end gap-1.5">
-        <button id="liveCallBtn" class="px-4 py-1.5 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-600 text-slate-950 transition shadow">
-          📞 Start Call
-        </button>
+        <button id="liveCallBtn" class="px-4 py-1.5 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-600 text-slate-950 transition shadow">📞 Start Call</button>
         <div class="flex items-center gap-1.5">
-          <button id="voiceToggleBtn" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
-            🔊 Voice ON
-          </button>
+          <button id="voiceToggleBtn" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">🔊 Voice ON</button>
           <select id="rateSelect" class="bg-[#1d1f42] border border-white/10 rounded-lg px-1.5 py-1 text-[11px] text-white outline-none">
             <option value="0.75">0.75x</option>
             <option value="0.85" selected>0.85x</option>
@@ -105,7 +94,6 @@
       </div>
     </div>
 
-    <!-- Topics -->
     <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-2 pb-1">
       <button class="topic-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-indigo-600 text-white border border-indigo-400/40" data-topic="Free Talk">💬 Free Talk</button>
       <button class="topic-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-slate-200 border border-white/10" data-topic="Making Friends">🤝 Making Friends</button>
@@ -120,7 +108,6 @@
     </div>
   </section>
 
-  <!-- Chat Area -->
   <main id="chatContainer" class="flex-1 overflow-y-auto px-3 py-2 space-y-2.5">
     <div class="flex items-start gap-2">
       <div class="w-7 h-7 rounded-full bg-violet-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">T</div>
@@ -131,12 +118,9 @@
     </div>
   </main>
 
-  <!-- Bottom Controls -->
   <footer class="px-3 pt-2 pb-3 border-t border-white/10 bg-[#121329]/95 shrink-0">
     <div class="flex items-center gap-2">
-      <button id="micLangBtn" class="px-3 py-3 rounded-2xl bg-[#1e2044] border border-white/10 text-xs font-bold text-white shrink-0">
-        🇧🇩 BN
-      </button>
+      <button id="micLangBtn" class="px-3 py-3 rounded-2xl bg-[#1e2044] border border-white/10 text-xs font-bold text-white shrink-0">🇧🇩 BN</button>
       <button id="speakBtn" class="flex-1 py-3 rounded-2xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg flex items-center justify-center gap-2 transition">
         <span>🎙️</span> <span id="speakBtnLabel">Speak Now</span>
       </button>
@@ -147,7 +131,6 @@
     </div>
   </footer>
 
-  <!-- Settings Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-[#181936] border border-white/15 p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -155,16 +138,16 @@
         <button id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center">✕</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#0f1024] border border-white/10 mb-3">
-        <button id="tabGitHub" class="py-2 rounded-xl text-xs font-bold transition">🐙 GitHub Models</button>
-        <button id="tabGemini" class="py-2 rounded-xl text-xs font-bold transition">✨ Google Gemini</button>
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[#0f1024] border border-white/10 mb-3">
+        <button id="tabGroq" class="py-2 rounded-xl text-[11px] font-bold transition">⚡ Groq</button>
+        <button id="tabGemini" class="py-2 rounded-xl text-[11px] font-bold transition">✨ Gemini</button>
+        <button id="tabGitHub" class="py-2 rounded-xl text-[11px] font-bold transition">🐙 GitHub</button>
       </div>
 
       <p id="providerHint" class="text-xs text-slate-300 mb-3 leading-relaxed"></p>
-
       <label id="keyLabel" class="block text-xs font-semibold text-slate-300 mb-1.5"></label>
       <div class="flex items-center gap-1.5 mb-4">
-        <input id="apiKeyInput" type="password" placeholder="Paste key or token..." class="flex-1 bg-[#0f1024] border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-400" />
+        <input id="apiKeyInput" type="password" placeholder="Paste API key..." class="flex-1 bg-[#0f1024] border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-400" />
         <button id="toggleKeyVisBtn" type="button" class="px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm">👁️</button>
       </div>
 
@@ -176,16 +159,16 @@
   </div>
 
   <script>
-    // ---------- State ----------
     const STORAGE_PROVIDER = 'tutu_provider';
-    const STORAGE_GITHUB_KEY = 'tutu_github_token';
+    const STORAGE_GROQ_KEY = 'tutu_groq_key';
     const STORAGE_GEMINI_KEY = 'tutu_gemini_key';
+    const STORAGE_GITHUB_KEY = 'tutu_github_token';
 
-    let provider = localStorage.getItem(STORAGE_PROVIDER) || 'github';
+    let provider = localStorage.getItem(STORAGE_PROVIDER) || 'groq';
     let modalProvider = provider;
     let voiceOn = true;
     let currentTopic = 'Free Talk';
-    let micLang = 'bn-BD'; // bn-BD or en-US
+    let micLang = 'bn-BD';
     let isCallActive = false;
     let isListening = false;
     let callSeconds = 0;
@@ -194,13 +177,13 @@
     let sharedAudioCtx = null;
     let chatHistory = [];
 
-    // ---------- Elements ----------
     const chatContainer = document.getElementById('chatContainer');
     const settingsModal = document.getElementById('settingsModal');
     const openSettingsBtn = document.getElementById('openSettingsBtn');
     const closeSettingsBtn = document.getElementById('closeSettingsBtn');
-    const tabGitHub = document.getElementById('tabGitHub');
+    const tabGroq = document.getElementById('tabGroq');
     const tabGemini = document.getElementById('tabGemini');
+    const tabGitHub = document.getElementById('tabGitHub');
     const providerHint = document.getElementById('providerHint');
     const keyLabel = document.getElementById('keyLabel');
     const apiKeyInput = document.getElementById('apiKeyInput');
@@ -225,11 +208,10 @@
     const customTopicInput = document.getElementById('customTopicInput');
     const customTopicGoBtn = document.getElementById('customTopicGoBtn');
 
-    // ---------- Helpers ----------
     function getActiveKey() {
-      return provider === 'gemini'
-        ? (localStorage.getItem(STORAGE_GEMINI_KEY) || '').trim()
-        : (localStorage.getItem(STORAGE_GITHUB_KEY) || '').trim();
+      if (provider === 'groq') return (localStorage.getItem(STORAGE_GROQ_KEY) || '').trim();
+      if (provider === 'gemini') return (localStorage.getItem(STORAGE_GEMINI_KEY) || '').trim();
+      return (localStorage.getItem(STORAGE_GITHUB_KEY) || '').trim();
     }
 
     function updateStatusDot() {
@@ -243,9 +225,7 @@
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) sharedAudioCtx = new AC();
         }
-        if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
-          sharedAudioCtx.resume();
-        }
+        if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
       } catch (e) {}
     }
 
@@ -269,7 +249,7 @@
         wrap.appendChild(bubble);
       } else {
         wrap.className = 'flex items-start gap-2';
-        wrap.innerHTML = `<div class="w-7 h-7 rounded-full bg-violet-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">T</div>`;
+        wrap.innerHTML = '<div class="w-7 h-7 rounded-full bg-violet-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">T</div>';
         const bubble = document.createElement('div');
         bubble.className = 'max-w-[82%] bg-[#1e2044] border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm text-slate-100 shadow';
         bubble.textContent = text;
@@ -316,72 +296,128 @@ Rules:
 - Do not use markdown symbols like ** or #.`;
     }
 
-    // ---------- API Calls ----------
-    async function callGitHubModels(token) {
-      const url = 'https://models.github.ai/inference/chat/completions';
+    async function callGroqAPI(apiKey) {
+      const models = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
       const messages = [
         { role: 'system', content: buildSystemPrompt() },
         ...chatHistory.slice(-10)
       ];
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          model: 'openai/gpt-4o-mini',
-          messages,
-          temperature: 0.7,
-          max_tokens: 180
-        })
-      });
-      if (!res.ok) {
-        let detail = '';
-        try {
-          const errJson = await res.json();
-          detail = errJson?.error?.message || '';
-        } catch (e) {}
-        throw new Error(`GitHub Models error (${res.status})${detail ? ': ' + detail : ''}`);
+      let lastErr = null;
+      for (const model of models) {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: messages,
+            temperature: 0.7,
+            max_tokens: 180
+          })
+        });
+        if (!res.ok) {
+          let detail = '';
+          try {
+            const errJson = await res.json();
+            detail = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : '';
+          } catch (e) {}
+          lastErr = new Error('Groq API error (' + res.status + ')' + (detail ? ': ' + detail : ''));
+          if (res.status === 404 || res.status === 400) continue;
+          throw lastErr;
+        }
+        const data = await res.json();
+        const reply = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content
+          ? data.choices[0].message.content.trim()
+          : '';
+        if (reply) return reply;
       }
-      const data = await res.json();
-      const reply = data?.choices?.[0]?.message?.content?.trim();
-      if (!reply) throw new Error('Empty reply from GitHub Models');
-      return reply;
+      throw lastErr || new Error('Empty reply from Groq');
+    }
+
+    async function callGitHubModels(token) {
+      const messages = [
+        { role: 'system', content: buildSystemPrompt() },
+        ...chatHistory.slice(-10)
+      ];
+      const targets = [
+        { url: 'https://models.inference.ai.azure.com/chat/completions', model: 'gpt-4o-mini' },
+        { url: 'https://models.github.ai/inference/chat/completions', model: 'openai/gpt-4o-mini' }
+      ];
+      let lastErr = null;
+      for (const t of targets) {
+        try {
+          const res = await fetch(t.url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify({
+              model: t.model,
+              messages: messages,
+              temperature: 0.7,
+              max_tokens: 180
+            })
+          });
+          if (!res.ok) {
+            let detail = '';
+            try {
+              const errJson = await res.json();
+              detail = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : '';
+            } catch (e) {}
+            throw new Error('GitHub Models error (' + res.status + ')' + (detail ? ': ' + detail : ''));
+          }
+          const data = await res.json();
+          const reply = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content
+            ? data.choices[0].message.content.trim()
+            : '';
+          if (reply) return reply;
+          throw new Error('Empty reply from GitHub Models');
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('Failed to fetch from GitHub Models');
     }
 
     async function callGeminiAPI(apiKey) {
-      const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-      const contents = chatHistory.slice(-10).map(m => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }]
-      }));
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      const contents = chatHistory.slice(-10).map(function(m) {
+        return {
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.content }]
+        };
+      });
       let lastErr = null;
       for (const model of models) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey);
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             system_instruction: { parts: [{ text: buildSystemPrompt() }] },
-            contents,
+            contents: contents,
             generationConfig: { temperature: 0.7, maxOutputTokens: 180 }
           })
         });
         if (res.status === 404) {
-          lastErr = new Error(`Gemini model ${model} not found (404)`);
+          lastErr = new Error('Gemini model ' + model + ' not found (404)');
           continue;
         }
         if (!res.ok) {
           let detail = '';
           try {
             const errJson = await res.json();
-            detail = errJson?.error?.message || '';
+            detail = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : '';
           } catch (e) {}
-          throw new Error(`Gemini API error (${res.status})${detail ? ': ' + detail : ''}`);
+          throw new Error('Gemini API error (' + res.status + ')' + (detail ? ': ' + detail : ''));
         }
         const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        const reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
+          ? data.candidates[0].content.parts[0].text.trim()
+          : '';
         if (reply) return reply;
       }
       throw lastErr || new Error('Gemini API error (404)');
@@ -396,57 +432,48 @@ Rules:
 
       const key = getActiveKey();
       if (!key) {
-        addMessage('Please add your GitHub Token or Gemini API Key in Settings first.', 'ai', true);
+        addMessage('Please add your Groq API Key (gsk_...) in Settings first.', 'ai', true);
         return;
       }
 
-      // Auto-detect provider if prefix clearly matches
-      if (key.startsWith('ghp_') || key.startsWith('github_pat_')) {
-        provider = 'github';
-      } else if (key.startsWith('AIza')) {
-        provider = 'gemini';
-      }
+      if (key.startsWith('gsk_')) provider = 'groq';
+      else if (key.startsWith('AIza')) provider = 'gemini';
+      else if (key.startsWith('ghp_') || key.startsWith('github_pat_')) provider = 'github';
 
       setCallStatus('Thinking...', 'amber');
       try {
-        const reply = provider === 'gemini'
-          ? await callGeminiAPI(key)
-          : await callGitHubModels(key);
+        let reply = '';
+        if (provider === 'groq') reply = await callGroqAPI(key);
+        else if (provider === 'gemini') reply = await callGeminiAPI(key);
+        else reply = await callGitHubModels(key);
 
         chatHistory.push({ role: 'assistant', content: reply });
         addMessage(reply, 'ai');
         setCallStatus(isCallActive ? 'Live Call' : 'Ready', isCallActive ? 'emerald' : 'slate');
 
-        speakText(reply, () => {
+        speakText(reply, function() {
           if (isCallActive && !isListening) {
-            setTimeout(() => startListening(), 350);
+            setTimeout(function() { startListening(); }, 350);
           }
         });
       } catch (err) {
-        addMessage(`Could not reach Tutu: ${err.message}`, 'ai', true);
+        addMessage('Could not reach Tutu: ' + err.message, 'ai', true);
         setCallStatus(isCallActive ? 'Error' : 'Ready', 'rose');
       }
     }
 
-    // ---------- UI Helpers ----------
     function setCallStatus(label, color) {
-      const dotColors = {
-        emerald: 'bg-emerald-400',
-        amber: 'bg-amber-400',
-        rose: 'bg-rose-400',
-        slate: 'bg-slate-400'
-      };
-      callStatus.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColors[color] || 'bg-slate-400'}"></span> ${label}`;
+      const dotColors = { emerald: 'bg-emerald-400', amber: 'bg-amber-400', rose: 'bg-rose-400', slate: 'bg-slate-400' };
+      callStatus.innerHTML = '<span class="w-2 h-2 rounded-full ' + (dotColors[color] || 'bg-slate-400') + '"></span> ' + label;
     }
 
     function updateTimer() {
       callSeconds++;
       const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
       const s = String(callSeconds % 60).padStart(2, '0');
-      callTimer.textContent = `${m}:${s}`;
+      callTimer.textContent = m + ':' + s;
     }
 
-    // ---------- Speech Recognition ----------
     function startListening() {
       unlockAudio();
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -458,13 +485,13 @@ Rules:
         recognition.stop();
         return;
       }
-      window.speechSynthesis?.cancel();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
       recognition = new SR();
       recognition.lang = micLang;
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
 
-      recognition.onstart = () => {
+      recognition.onstart = function() {
         isListening = true;
         speakBtn.classList.remove('bg-emerald-500');
         speakBtn.classList.add('bg-rose-500', 'text-white', 'listening-pulse');
@@ -472,14 +499,12 @@ Rules:
         setCallStatus('Listening...', 'emerald');
       };
 
-      recognition.onresult = (event) => {
-        const transcript = event.results?.[0]?.[0]?.transcript || '';
-        if (transcript.trim()) {
-          handleUserMessage(transcript);
-        }
+      recognition.onresult = function(event) {
+        const transcript = (event.results && event.results[0] && event.results[0][0] && event.results[0][0].transcript) || '';
+        if (transcript.trim()) handleUserMessage(transcript);
       };
 
-      recognition.onerror = (event) => {
+      recognition.onerror = function(event) {
         isListening = false;
         resetSpeakBtn();
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
@@ -488,7 +513,7 @@ Rules:
         }
       };
 
-      recognition.onend = () => {
+      recognition.onend = function() {
         isListening = false;
         resetSpeakBtn();
       };
@@ -528,27 +553,32 @@ Rules:
       if (recognition && isListening) {
         try { recognition.stop(); } catch (e) {}
       }
-      window.speechSynthesis?.cancel();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
       liveCallBtn.textContent = '📞 Start Call';
       liveCallBtn.className = 'px-4 py-1.5 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-600 text-slate-950 transition shadow';
       resetSpeakBtn();
     }
 
-    // ---------- Settings Modal ----------
     function renderModalProvider(p) {
       modalProvider = p;
-      if (p === 'github') {
-        tabGitHub.className = 'py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950';
-        tabGemini.className = 'py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white';
-        providerHint.innerHTML = 'Paste your <b>GitHub Token</b> (<span class="text-emerald-300">ghp_...</span> or <span class="text-emerald-300">github_pat_...</span>) to use GitHub Models (<span class="text-slate-200">openai/gpt-4o-mini</span>).';
-        keyLabel.textContent = 'GitHub Personal Access Token';
-        apiKeyInput.value = localStorage.getItem(STORAGE_GITHUB_KEY) || '';
-      } else {
-        tabGemini.className = 'py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950';
-        tabGitHub.className = 'py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white';
+      const activeCls = 'py-2 rounded-xl text-[11px] font-bold bg-emerald-500 text-slate-950';
+      const inactiveCls = 'py-2 rounded-xl text-[11px] font-bold text-slate-300 hover:text-white';
+      tabGroq.className = p === 'groq' ? activeCls : inactiveCls;
+      tabGemini.className = p === 'gemini' ? activeCls : inactiveCls;
+      tabGitHub.className = p === 'github' ? activeCls : inactiveCls;
+
+      if (p === 'groq') {
+        providerHint.innerHTML = 'Get a free key from <b>console.groq.com/keys</b> (starts with <span class="text-emerald-300">gsk_...</span>). Best & fastest in browser!';
+        keyLabel.textContent = 'Groq API Key';
+        apiKeyInput.value = localStorage.getItem(STORAGE_GROQ_KEY) || '';
+      } else if (p === 'gemini') {
         providerHint.innerHTML = 'Paste your <b>Google AI Studio key</b> (<span class="text-emerald-300">AIza...</span>) for Gemini Flash.';
         keyLabel.textContent = 'Google Gemini API Key';
         apiKeyInput.value = localStorage.getItem(STORAGE_GEMINI_KEY) || '';
+      } else {
+        providerHint.innerHTML = 'Paste your <b>GitHub Token</b> (<span class="text-emerald-300">ghp_...</span> or <span class="text-emerald-300">github_pat_...</span>).';
+        keyLabel.textContent = 'GitHub Personal Access Token';
+        apiKeyInput.value = localStorage.getItem(STORAGE_GITHUB_KEY) || '';
       }
     }
 
@@ -562,47 +592,47 @@ Rules:
       settingsModal.classList.add('hidden');
     }
 
-    // ---------- Event Listeners ----------
     openSettingsBtn.onclick = openSettings;
     closeSettingsBtn.onclick = closeSettings;
-    tabGitHub.onclick = () => renderModalProvider('github');
-    tabGemini.onclick = () => renderModalProvider('gemini');
-    toggleKeyVisBtn.onclick = () => {
+    tabGroq.onclick = function() { renderModalProvider('groq'); };
+    tabGemini.onclick = function() { renderModalProvider('gemini'); };
+    tabGitHub.onclick = function() { renderModalProvider('github'); };
+    toggleKeyVisBtn.onclick = function() {
       apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password';
     };
 
-    saveSettingsBtn.onclick = () => {
+    saveSettingsBtn.onclick = function() {
       const val = apiKeyInput.value.trim();
-      if (val.startsWith('ghp_') || val.startsWith('github_pat_')) {
-        modalProvider = 'github';
-      } else if (val.startsWith('AIza')) {
-        modalProvider = 'gemini';
-      }
+      if (val.startsWith('gsk_')) modalProvider = 'groq';
+      else if (val.startsWith('AIza')) modalProvider = 'gemini';
+      else if (val.startsWith('ghp_') || val.startsWith('github_pat_')) modalProvider = 'github';
       provider = modalProvider;
       localStorage.setItem(STORAGE_PROVIDER, provider);
-      if (provider === 'github') localStorage.setItem(STORAGE_GITHUB_KEY, val);
-      else localStorage.setItem(STORAGE_GEMINI_KEY, val);
+      if (provider === 'groq') localStorage.setItem(STORAGE_GROQ_KEY, val);
+      else if (provider === 'gemini') localStorage.setItem(STORAGE_GEMINI_KEY, val);
+      else localStorage.setItem(STORAGE_GITHUB_KEY, val);
       updateStatusDot();
       closeSettings();
     };
 
-    clearSettingsBtn.onclick = () => {
+    clearSettingsBtn.onclick = function() {
       apiKeyInput.value = '';
-      if (modalProvider === 'github') localStorage.removeItem(STORAGE_GITHUB_KEY);
-      else localStorage.removeItem(STORAGE_GEMINI_KEY);
+      if (modalProvider === 'groq') localStorage.removeItem(STORAGE_GROQ_KEY);
+      else if (modalProvider === 'gemini') localStorage.removeItem(STORAGE_GEMINI_KEY);
+      else localStorage.removeItem(STORAGE_GITHUB_KEY);
       updateStatusDot();
     };
 
-    liveCallBtn.onclick = () => isCallActive ? stopCall() : startCall();
-    speakBtn.onclick = () => startListening();
+    liveCallBtn.onclick = function() { return isCallActive ? stopCall() : startCall(); };
+    speakBtn.onclick = function() { startListening(); };
 
-    voiceToggleBtn.onclick = () => {
+    voiceToggleBtn.onclick = function() {
       voiceOn = !voiceOn;
       voiceToggleBtn.textContent = voiceOn ? '🔊 Voice ON' : '🔇 Voice OFF';
-      if (!voiceOn) window.speechSynthesis?.cancel();
+      if (!voiceOn && window.speechSynthesis) window.speechSynthesis.cancel();
     };
 
-    micLangBtn.onclick = () => {
+    micLangBtn.onclick = function() {
       if (micLang === 'bn-BD') {
         micLang = 'en-US';
         micLangBtn.textContent = '🇺🇸 EN';
@@ -612,41 +642,40 @@ Rules:
       }
     };
 
-    sendTextBtn.onclick = () => {
+    sendTextBtn.onclick = function() {
       const val = textInput.value.trim();
       if (!val) return;
       textInput.value = '';
       handleUserMessage(val);
     };
 
-    textInput.addEventListener('keydown', (e) => {
+    textInput.addEventListener('keydown', function(e) {
       if (e.key === 'Enter') sendTextBtn.click();
     });
 
-    document.querySelectorAll('.topic-btn').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('.topic-btn').forEach(b => {
+    document.querySelectorAll('.topic-btn').forEach(function(btn) {
+      btn.onclick = function() {
+        document.querySelectorAll('.topic-btn').forEach(function(b) {
           b.className = 'topic-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-slate-200 border border-white/10';
         });
         btn.className = 'topic-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-indigo-600 text-white border border-indigo-400/40';
         currentTopic = btn.dataset.topic;
-        addMessage(`Topic switched to: ${currentTopic}. Let's start!`, 'ai');
+        addMessage('Topic switched to: ' + currentTopic + ". Let's start!", 'ai');
       };
     });
 
-    customTopicGoBtn.onclick = () => {
+    customTopicGoBtn.onclick = function() {
       const t = customTopicInput.value.trim();
       if (!t) return;
       currentTopic = t;
       customTopicInput.value = '';
-      addMessage(`Custom topic set: ${currentTopic}. Tell me something about it!`, 'ai');
+      addMessage('Custom topic set: ' + currentTopic + '. Tell me something about it!', 'ai');
     };
 
-    document.querySelectorAll('.speak-msg-btn').forEach(btn => {
-      btn.onclick = () => speakText("Hey! I'm Tutu. Tap Speak Now or Start Call and let's practice!");
+    document.querySelectorAll('.speak-msg-btn').forEach(function(btn) {
+      btn.onclick = function() { speakText("Hey! I'm Tutu. Tap Speak Now or Start Call and let's practice!"); };
     });
 
-    // Init
     updateStatusDot();
     if (!getActiveKey()) {
       setTimeout(openSettings, 400);
